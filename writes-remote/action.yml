@@ -1,0 +1,21 @@
+name: Writes and runs a composite action that uses a remote action
+description: Writes a ./ composite action at runtime that uses actions/github-script, and runs it.
+runs:
+  using: composite
+  steps:
+    - name: Write the composite action
+      shell: bash
+      run: |
+        mkdir -p .github/.tmp/.generated-actions/gen-remote
+        cat > .github/.tmp/.generated-actions/gen-remote/action.yml <<'YAML'
+        name: Generated composite action
+        description: Written at runtime.
+        runs:
+          using: composite
+          steps:
+            - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+              with:
+                script: console.log("generated remote child ran")
+        YAML
+    - name: Run the composite action
+      uses: ./.github/.tmp/.generated-actions/gen-remote

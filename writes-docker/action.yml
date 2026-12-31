@@ -1,0 +1,19 @@
+name: Writes and runs a Docker action
+description: Like pypa/gh-action-pypi-publish, writes a ./ Docker action into the workspace at runtime and runs it.
+runs:
+  using: composite
+  steps:
+    - name: Write the Docker action
+      shell: bash
+      run: |
+        mkdir -p .github/.tmp/.generated-actions/gen-docker
+        cat > .github/.tmp/.generated-actions/gen-docker/action.yml <<'YAML'
+        name: Generated Docker action
+        description: Written at runtime.
+        runs:
+          using: docker
+          image: docker://alpine:3.20
+          args: ["echo", "generated docker action ran"]
+        YAML
+    - name: Run the Docker action
+      uses: ./.github/.tmp/.generated-actions/gen-docker
